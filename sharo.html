@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLVIT AFRICA — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-deep: #0A1A4E;
+    --blue-mid: #1535A0;
+    --blue-bright: #2155E4;
+    --blue-accent: #4A90FF;
+    --blue-light: #C8DCFF;
+    --white: #FFFFFF;
+    --white-soft: #F4F7FF;
+    --text-muted: #8FA8D8;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--blue-deep);
+    overflow: hidden;
+  }
+
+  /* ─── Background Photo ─── */
+  .bg {
+    position: fixed; inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1800&q=80');
+    background-size: cover;
+    background-position: center 30%;
+    z-index: 0;
+  }
+
+  /* Blue overlay like SOLVIT AFRICA site */
+  .bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      120deg,
+      rgba(6, 18, 60, 0.92) 0%,
+      rgba(10, 30, 90, 0.85) 40%,
+      rgba(15, 40, 120, 0.75) 70%,
+      rgba(21, 53, 160, 0.65) 100%
+    );
+  }
+
+  /* subtle vignette */
+  .bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,10,0.5) 100%);
+  }
+
+  /* glowing orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.2;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #2155E4, transparent);
+    top: -100px; left: -100px;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #1535A0, transparent);
+    bottom: -80px; right: -80px;
+  }
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, #4A90FF, transparent);
+    top: 40%; left: 30%;
+  }
+
+  /* ─── Layout ─── */
+  .page {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+  }
+
+  /* ─── LEFT PANEL ─── */
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 56px;
+    animation: fadeSlideLeft 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    background: linear-gradient(
+      to right,
+      rgba(6,14,46,0.45) 0%,
+      rgba(6,14,46,0.05) 100%
+    );
+  }
+  @keyframes fadeSlideLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue-accent));
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 20px; font-weight: 800;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    box-shadow: 0 0 20px rgba(33,85,228,0.5);
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.02em;
+  }
+  .logo-text span { color: var(--blue-accent); }
+
+  /* hero text */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 60px;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(33,85,228,0.15);
+    border: 1px solid rgba(74,144,255,0.3);
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-size: 12px; font-weight: 500;
+    color: var(--blue-accent);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 28px;
+    width: fit-content;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--blue-accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 3.5vw, 52px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--blue-accent), #7EB8FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 380px;
+  }
+
+  /* stats */
+  .stats {
+    display: flex; gap: 32px;
+    margin-top: 44px;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 800;
+    color: var(--white);
+  }
+  .stat-label {
+    font-size: 12px; color: var(--text-muted);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .divider-v {
+    width: 1px;
+    background: rgba(255,255,255,0.1);
+    align-self: stretch;
+  }
+
+  /* bottom */
+  .left-footer {
+    font-size: 13px; color: var(--text-muted);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 24px;
+  }
+
+  /* ─── RIGHT PANEL ─── */
+  .right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    animation: fadeSlideRight 0.9s cubic-bezier(0.22,1,0.36,1) 0.15s both;
+  }
+  @keyframes fadeSlideRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 48px 44px;
+    backdrop-filter: blur(20px);
+    box-shadow:
+      0 0 0 1px rgba(33,85,228,0.1),
+      0 40px 80px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,144,255,0.6), transparent);
+  }
+
+  /* top bar */
+  .card-header {
+    margin-bottom: 36px;
+  }
+  .card-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .card-header p {
+    font-size: 14px; color: var(--text-muted);
+  }
+
+  /* role-tabs removed — auto detection used instead */
+
+  /* form */
+  .form-group { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+  .input-icon {
+    position: absolute;
+    left: 16px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: color 0.2s;
+  }
+
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    width: 100%;
+    padding: 13px 16px 13px 44px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: var(--white);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  input::placeholder { color: rgba(143,168,216,0.5); }
+  input:focus {
+    border-color: var(--blue-accent);
+    background: rgba(74,144,255,0.06);
+    box-shadow: 0 0 0 3px rgba(74,144,255,0.12);
+  }
+  input:focus + .input-icon,
+  .input-wrap:focus-within .input-icon { color: var(--blue-accent); }
+
+  .eye-toggle {
+    position: absolute;
+    right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); padding: 4px;
+    transition: color 0.2s;
+  }
+  .eye-toggle:hover { color: var(--blue-accent); }
+
+  .form-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; margin-top: -4px;
+  }
+  .checkbox-wrap {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-muted);
+    cursor: pointer;
+  }
+  .checkbox-wrap input[type="checkbox"] {
+    width: 16px; height: 16px; padding: 0;
+    accent-color: var(--blue-bright);
+    cursor: pointer;
+  }
+  .forgot {
+    font-size: 13px; color: var(--blue-accent);
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .forgot:hover { opacity: 0.7; }
+
+  /* CTA */
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--blue-bright) 0%, #1245C8 100%);
+    border: none; border-radius: 12px;
+    color: white;
+    font-size: 15px; font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(33,85,228,0.45);
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(33,85,228,0.55); }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* divider */
+  .or-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0;
+    font-size: 12px; color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  .or-divider::before,
+  .or-divider::after {
+    content: ''; flex: 1;
+    height: 1px; background: rgba(255,255,255,0.08);
+  }
+
+  /* SSO */
+  .btn-sso {
+    width: 100%;
+    padding: 13px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: var(--white);
+    font-size: 13px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-sso:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .card-footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .card-footer a {
+    color: var(--blue-accent);
+    text-decoration: none; font-weight: 500;
+  }
+  .card-footer a:hover { text-decoration: underline; }
+
+  /* ─── Floating decorative elements ─── */
+  .deco-ring {
+    position: fixed;
+    border: 1px solid rgba(33,85,228,0.2);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ring-1 { width: 300px; height: 300px; top: -80px; right: 10%; animation: spin 30s linear infinite; }
+  .ring-2 { width: 200px; height: 200px; bottom: 5%; left: 5%; animation: spin 20s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<!-- bg layer -->
+<div class="bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="deco-ring ring-1"></div>
+<div class="deco-ring ring-2"></div>
+
+<div class="page">
+
+  <!-- ════ LEFT ════ -->
+  <div class="left">
+    <a class="logo" href="#">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">SOLVIT <span>AFRICA</span></span>
+    </a>
+
+    <div class="hero">
+      <div class="hero-tag">Internship Platform</div>
+      <h1>
+        Monitor.<br>
+        Evaluate.<br>
+        <em>Grow Talent.</em>
+      </h1>
+      <p>
+        The AI-Enhanced Student Internship Monitoring System — connecting supervisors, interns, and institutions through intelligent, real-time performance tracking.
+      </p>
+
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-num">2,400+</span>
+          <span class="stat-label">Active Interns</span>
+        </div>
+        <div class="divider-v"></div>
+        <div class="stat-item">
+          <span class="stat-num">98%</span>
+          <span class="stat-label">Attendance Rate</span>
+        </div>
+        <div class="divider-v"></div>
+        <div class="stat-item">
+          <span class="stat-num">150+</span>
+          <span class="stat-label">Companies</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="left-footer">
+      © 2026 SOLVIT AFRICA · Smart Talent. Global Reach.
+    </div>
+  </div>
+
+  <!-- ════ RIGHT ════ -->
+  <div class="right">
+    <div class="card">
+      <div class="card-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your internship portal</p>
+      </div>
+
+      <!-- Role auto-detected (hidden) -->
+      <input type="hidden" id="detectedRole" value="Intern">
+      <div id="roleIndicator" style="
+        display:flex; align-items:center; gap:8px;
+        background: rgba(33,85,228,0.1);
+        border: 1px solid rgba(74,144,255,0.2);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 22px;
+        font-size: 13px;
+        color: var(--text-muted);
+        transition: all 0.3s;
+      ">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--blue-accent);flex-shrink:0">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Role detected: <strong id="roleLabel" style="color:var(--blue-accent)">—</strong></span>
+        <span id="roleSpinner" style="margin-left:auto;font-size:11px;color:var(--text-muted);opacity:0.6">Enter your email</span>
+      </div>
+
+      <!-- Form -->
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email / Student ID</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2z"/>
+              <path d="M2 8l10 6 10-6"/>
+            </svg>
+            <input type="email" placeholder="you@institution.edu" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+            <input type="password" id="pwInput" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="eye-toggle" onclick="togglePw()" aria-label="Toggle password">
+              <svg id="eyeIcon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="checkbox-wrap" style="text-transform:none;letter-spacing:normal;">
+            <input type="checkbox"> Remember me
+          </label>
+          <a href="#" class="forgot">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Sign In to Portal →</button>
+      </form>
+
+      <div class="or-divider">or continue with</div>
+
+      <button class="btn-sso">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Sign in with Google
+      </button>
+
+      <div class="card-footer">
+        New intern? <a href="#">Request access →</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Auto role detection based on email
+  const roleRules = [
+    { keywords: ['admin', 'administrator', 'sys'],        role: 'Admin' },
+    { keywords: ['hr', 'humanresource', 'placement'],     role: 'HR' },
+    { keywords: ['supervisor', 'manager', 'mentor', 'sup'], role: 'Supervisor' },
+  ];
+
+  const emailInput = document.querySelector('input[type="email"]');
+
+  emailInput.addEventListener('input', () => {
+    const val = emailInput.value.toLowerCase().replace(/[\s.]/g, '');
+    const label = document.getElementById('roleLabel');
+    const spinner = document.getElementById('roleSpinner');
+    const indicator = document.getElementById('roleIndicator');
+    const hidden = document.getElementById('detectedRole');
+
+    if (!val || !val.includes('@')) {
+      label.textContent = '—';
+      spinner.textContent = 'Enter your email';
+      indicator.style.borderColor = 'rgba(74,144,255,0.2)';
+      hidden.value = '';
+      return;
+    }
+
+    let detected = 'Intern'; // default
+    for (const rule of roleRules) {
+      if (rule.keywords.some(k => val.includes(k))) {
+        detected = rule.role;
+        break;
+      }
+    }
+
+    hidden.value = detected;
+    label.textContent = detected;
+    spinner.textContent = '✓ Auto-detected';
+    spinner.style.color = '#4A90FF';
+    indicator.style.borderColor = 'rgba(74,144,255,0.4)';
+    indicator.style.background = 'rgba(33,85,228,0.15)';
+  });
+
+  function togglePw() {
+    const inp = document.getElementById('pwInput');
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      inp.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.querySelector('.btn-primary');
+    const role = document.getElementById('detectedRole').value || 'Intern';
+    btn.textContent = 'Signing in…';
+    btn.style.opacity = '0.7';
+    btn.style.cursor = 'wait';
+    setTimeout(() => {
+      btn.textContent = `✓ Welcome, ${role}`;
+      btn.style.background = 'linear-gradient(135deg, #0E8A4A, #06652F)';
+      btn.style.boxShadow = '0 4px 24px rgba(14,138,74,0.45)';
+      btn.style.opacity = '1';
+      btn.style.cursor = 'default';
+    }, 1500);
+  }
+</script>
+</body>
+</html>

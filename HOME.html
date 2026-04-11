@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLVIT AFRICA – AI Internship Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-dark: #0A1628;
+    --blue-mid: #0D2952;
+    --blue-primary: #1A4FBF;
+    --blue-bright: #2563EB;
+    --blue-electric: #3B82F6;
+    --blue-glow: #60A5FA;
+    --blue-light: #BFDBFE;
+    --white: #FFFFFF;
+    --white-80: rgba(255,255,255,0.8);
+    --white-50: rgba(255,255,255,0.5);
+    --white-20: rgba(255,255,255,0.2);
+    --white-10: rgba(255,255,255,0.08);
+    --accent: #00D4FF;
+    --accent-warm: #38BDF8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--blue-dark);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,22,40,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--white-10);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--blue-bright), var(--accent));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: white;
+    letter-spacing: -1px;
+    box-shadow: 0 0 20px rgba(37,99,235,0.5);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--white-80);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-ghost {
+    padding: 10px 22px;
+    border: 1px solid var(--white-20);
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.2s;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--blue-electric);
+    background: var(--white-10);
+  }
+
+  .btn-primary {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue-electric));
+    border: none;
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(37,99,235,0.5);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 60px 80px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* animated grid background */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--white-10) 1px, transparent 1px),
+      linear-gradient(90deg, var(--white-10) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%);
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.7; }
+  }
+
+  /* glow orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(37,99,235,0.35) 0%, transparent 70%);
+    top: -150px; right: -100px;
+    animation: float1 10s ease-in-out infinite;
+  }
+
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,212,255,0.2) 0%, transparent 70%);
+    bottom: 100px; left: -80px;
+    animation: float2 12s ease-in-out infinite;
+  }
+
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: float3 8s ease-in-out infinite;
+  }
+
+  @keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,40px)} }
+  @keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-30px)} }
+  @keyframes float3 { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.15)} }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(37,99,235,0.4);
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--blue-glow);
+    margin-bottom: 32px;
+    animation: fadeSlideUp 0.8s ease both;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(42px, 5.5vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.8s 0.1s ease both;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--blue-electric), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--white-80);
+    margin-bottom: 40px;
+    max-width: 560px;
+    font-weight: 300;
+    animation: fadeSlideUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    animation: fadeSlideUp 0.8s 0.3s ease both;
+  }
+
+  .btn-hero {
+    padding: 15px 32px;
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue-electric));
+    border: none;
+    border-radius: 12px;
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(37,99,235,0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-hero:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(37,99,235,0.6);
+  }
+
+  .btn-hero-outline {
+    padding: 15px 32px;
+    background: transparent;
+    border: 1px solid var(--white-20);
+    border-radius: 12px;
+    color: var(--white);
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-hero-outline:hover {
+    border-color: var(--blue-electric);
+    background: var(--white-10);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 1px solid var(--white-10);
+    animation: fadeSlideUp 0.8s 0.4s ease both;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--white), var(--blue-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--white-50);
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  /* hero right visual */
+  .hero-visual {
+    position: absolute;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 52%;
+    height: 80vh;
+    z-index: 1;
+    animation: fadeSlideLeft 1s 0.3s ease both;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes fadeSlideLeft { from{opacity:0;transform:translateY(-50%) translateX(40px)} to{opacity:1;transform:translateY(-50%) translateX(0)} }
+
+  .dashboard-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--white-10);
+    border-radius: 20px;
+    padding: 24px;
+    width: 90%;
+    max-width: 520px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .card-badge-live {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 100px;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .card-badge-live::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .mini-stat {
+    background: var(--white-10);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .mini-stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .mini-stat-lbl {
+    font-size: 11px;
+    color: var(--white-50);
+    margin-top: 3px;
+  }
+
+  .progress-section {}
+  .progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--white-80);
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--white-10);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--blue-bright), var(--accent));
+    transition: width 1.5s ease;
+  }
+
+  .intern-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--white-10);
+  }
+
+  .intern-row:last-child { border-bottom: none; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .intern-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .intern-role { font-size: 11px; color: var(--white-50); }
+
+  .score-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION: HOW IT WORKS ── */
+  section { padding: 100px 60px; }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .section-tag::before {
+    content: '';
+    width: 24px; height: 2px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 17px;
+    color: var(--white-50);
+    max-width: 500px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* Features Grid */
+  .features {
+    background: var(--blue-mid);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .features::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .features-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--white-10);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue-electric), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(37,99,235,0.4);
+    transform: translateY(-4px);
+    background: rgba(37,99,235,0.08);
+  }
+
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(37,99,235,0.2);
+  }
+
+  .feature-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--white-50);
+    font-weight: 300;
+  }
+
+  .feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--blue-electric);
+    text-decoration: none;
+    margin-top: 16px;
+    font-weight: 500;
+    transition: gap 0.2s;
+  }
+
+  .feature-link:hover { gap: 10px; }
+
+  /* Big feature card */
+  .feature-card.big {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: center;
+  }
+
+  .big-visual {
+    background: rgba(37,99,235,0.1);
+    border-radius: 12px;
+    padding: 20px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .radar-chart {
+    width: 120px; height: 120px;
+    position: relative;
+  }
+
+  .radar-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(37,99,235,0.3);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+
+  .radar-fill {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 80px; height: 80px;
+    background: rgba(37,99,235,0.25);
+    border-radius: 50%;
+    border: 2px solid var(--blue-electric);
+    box-shadow: 0 0 20px rgba(37,99,235,0.4);
+  }
+
+  .radar-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* HOW IT WORKS */
+  .how {
+    background: var(--blue-dark);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 0;
+    margin-top: 60px;
+    position: relative;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 36px; left: 12.5%;
+    right: 12.5%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blue-electric), var(--accent), var(--blue-electric), transparent);
+  }
+
+  .step {
+    text-align: center;
+    padding: 0 24px;
+    position: relative;
+  }
+
+  .step-num {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue-electric));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 auto 24px;
+    box-shadow: 0 0 30px rgba(37,99,235,0.5);
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--white-50);
+    line-height: 1.7;
+  }
+
+  /* ROLES SECTION */
+  .roles {
+    background: linear-gradient(180deg, var(--blue-mid) 0%, var(--blue-dark) 100%);
+  }
+
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 20px;
+    margin-top: 60px;
+  }
+
+  .role-card {
+    border-radius: 16px;
+    padding: 32px 24px;
+    border: 1px solid var(--white-10);
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.03);
+    cursor: pointer;
+  }
+
+  .role-card:hover {
+    border-color: rgba(37,99,235,0.5);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .role-emoji { font-size: 36px; margin-bottom: 20px; display: block; }
+
+  .role-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .role-desc {
+    font-size: 14px;
+    color: var(--white-50);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .role-perks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .perk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--white-80);
+  }
+
+  .perk::before {
+    content: '✓';
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(0,212,255,0.15);
+    border: 1px solid rgba(0,212,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 80px 60px;
+    background: var(--blue-dark);
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(0,212,255,0.1));
+    border: 1px solid rgba(37,99,235,0.3);
+    border-radius: 24px;
+    padding: 70px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-box h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 50px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .cta-box p {
+    font-size: 17px;
+    color: var(--white-50);
+    margin-bottom: 36px;
+    max-width: 500px;
+    margin-left: auto; margin-right: auto;
+    font-weight: 300;
+    position: relative;
+  }
+
+  .cta-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* FOOTER */
+  footer {
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid var(--white-10);
+    padding: 40px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer p {
+    font-size: 14px;
+    color: var(--white-50);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    color: var(--white-50);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--white); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* counters */
+  .animated-num {
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">SA</div>
+    <span class="logo-text">SOLVIT <span>AFRICA</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#roles">Roles</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-ghost">Sign In</a>
+    <a href="#" class="btn-primary">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">AI-Powered Platform · Project #26118</div>
+    <h1>Smart Internship<br>Monitoring <span class="highlight">Reimagined</span></h1>
+    <p>SOLVIT AFRICA's AI-Enhanced platform tracks attendance, performance, and growth in real-time — empowering interns, supervisors, and institutions to achieve more together.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-hero">Apply as Intern <span>→</span></a>
+      <a href="#" class="btn-hero-outline">▶ Watch Demo</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num"><span class="animated-num" data-target="2400">0</span>+</div>
+        <div class="stat-label">Active Interns</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="animated-num" data-target="98">0</span>%</div>
+        <div class="stat-label">Attendance Tracked</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="animated-num" data-target="150">0</span>+</div>
+        <div class="stat-label">Partner Companies</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="dashboard-card">
+      <div class="card-header">
+        <span class="card-title">Performance Overview</span>
+        <span class="card-badge-live">Live Analytics</span>
+      </div>
+
+      <div class="mini-stats">
+        <div class="mini-stat">
+          <div class="mini-stat-val">94%</div>
+          <div class="mini-stat-lbl">Attendance</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val">87%</div>
+          <div class="mini-stat-lbl">Tasks Done</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val">4.7★</div>
+          <div class="mini-stat-lbl">Avg Rating</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-item">
+          <div class="progress-info"><span>Communication</span><span>91%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-info"><span>Technical Skills</span><span>78%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-info"><span>Problem Solving</span><span>85%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+        <div class="intern-row">
+          <div class="avatar" style="background:rgba(37,99,235,0.3); color:#93C5FD;">AM</div>
+          <div>
+            <div class="intern-name">Amara Mensah</div>
+            <div class="intern-role">Software Development · Week 6</div>
+          </div>
+          <div class="score-badge" style="background:rgba(0,212,255,0.15); color:#00D4FF;">96%</div>
+        </div>
+        <div class="intern-row">
+          <div class="avatar" style="background:rgba(59,130,246,0.2); color:#93C5FD;">KO</div>
+          <div>
+            <div class="intern-name">Kwame Osei</div>
+            <div class="intern-role">Data Analytics · Week 4</div>
+          </div>
+          <div class="score-badge" style="background:rgba(37,99,235,0.15); color:#93C5FD;">82%</div>
+        </div>
+        <div class="intern-row">
+          <div class="avatar" style="background:rgba(16,185,129,0.2); color:#6EE7B7;">FN</div>
+          <div>
+            <div class="intern-name">Fatima Ndiaye</div>
+            <div class="intern-role">UI/UX Design · Week 8</div>
+          </div>
+          <div class="score-badge" style="background:rgba(16,185,129,0.15); color:#6EE7B7;">98%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header reveal">
+    <div>
+      <div class="section-tag">Platform Features</div>
+      <h2 class="section-title">Everything you need<br>in one platform</h2>
+    </div>
+    <p class="section-sub">10 powerful modules designed to streamline every aspect of internship management.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card big reveal">
+      <div>
+        <div class="feature-icon">🤖</div>
+        <h3 class="feature-title">AI Performance Analysis</h3>
+        <p class="feature-desc">NLP-powered analysis of qualitative feedback, predictive modeling for internship success, and automated competency assessment with explainable AI insights.</p>
+        <a href="#" class="feature-link">Explore AI module →</a>
+      </div>
+      <div class="big-visual">
+        <div style="text-align:center;">
+          <div class="radar-chart" style="width:140px;height:140px;position:relative;margin:0 auto;">
+            <div class="radar-ring" style="width:140px;height:140px;"></div>
+            <div class="radar-ring" style="width:100px;height:100px;"></div>
+            <div class="radar-ring" style="width:60px;height:60px;"></div>
+            <div class="radar-fill"></div>
+            <div class="radar-dot" style="top:10px;left:50%;transform:translateX(-50%);"></div>
+            <div class="radar-dot" style="bottom:10px;left:15%;"></div>
+            <div class="radar-dot" style="bottom:10px;right:15%;"></div>
+            <div class="radar-dot" style="top:50%;left:5%;transform:translateY(-50%);"></div>
+            <div class="radar-dot" style="top:50%;right:5%;transform:translateY(-50%);"></div>
+          </div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:12px;">Skill Gap Radar · Cohort View</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.1s">
+      <div class="feature-icon">📍</div>
+      <h3 class="feature-title">Attendance & Task Tracking</h3>
+      <p class="feature-desc">Real-time check-in/check-out with geolocation verification, automated timesheets, and project milestone tracking.</p>
+      <a href="#" class="feature-link">Learn more →</a>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.1s">
+      <div class="feature-icon">📊</div>
+      <h3 class="feature-title">Reporting Dashboard</h3>
+      <p class="feature-desc">Role-specific dashboards with real-time KPIs, interactive charts, and exportable reports in PDF, Excel, and CSV formats.</p>
+      <a href="#" class="feature-link">Learn more →</a>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.2s">
+      <div class="feature-icon">💬</div>
+      <h3 class="feature-title">360° Feedback System</h3>
+      <p class="feature-desc">Peer, supervisor, and self-review interface with sentiment analysis, action plans, and anonymous feedback options.</p>
+      <a href="#" class="feature-link">Learn more →</a>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.2s">
+      <div class="feature-icon">📱</div>
+      <h3 class="feature-title">Mobile & Offline Mode</h3>
+      <p class="feature-desc">Full mobile functionality with offline data sync, QR code check-in, and voice-to-text input for low-connectivity environments.</p>
+      <a href="#" class="feature-link">Learn more →</a>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.3s">
+      <div class="feature-icon">🎓</div>
+      <h3 class="feature-title">Learning & Development</h3>
+      <p class="feature-desc">Personalized AI-driven learning paths, micro-credentials, digital badge awards, and integration with external learning platforms.</p>
+      <a href="#" class="feature-link">Learn more →</a>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.3s">
+      <div class="feature-icon">🔒</div>
+      <h3 class="feature-title">Audit & Security</h3>
+      <p class="feature-desc">Immutable activity logging, GDPR compliance portal, role-based data access controls, and automated security monitoring.</p>
+      <a href="#" class="feature-link">Learn more →</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div style="text-align:center; margin-bottom:0" class="reveal">
+    <div class="section-tag" style="justify-content:center">Process</div>
+    <h2 class="section-title">How it works</h2>
+    <p class="section-sub" style="margin:12px auto 0;">From registration to certification in four seamless steps.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step reveal" style="transition-delay:0s">
+      <div class="step-num">1</div>
+      <h3 class="step-title">Register & Setup</h3>
+      <p class="step-desc">Interns, supervisors, and admins complete role-based registration with institution verification and profile completion.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.1s">
+      <div class="step-num">2</div>
+      <h3 class="step-title">Track Daily</h3>
+      <p class="step-desc">Log attendance, check in via geolocation or QR code, and submit task logs with real-time supervisor validation.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.2s">
+      <div class="step-num">3</div>
+      <h3 class="step-title">AI Evaluation</h3>
+      <p class="step-desc">Our AI analyzes performance trends, skill gaps, and feedback sentiment to generate personalized improvement insights.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.3s">
+      <div class="step-num">4</div>
+      <h3 class="step-title">Certify & Report</h3>
+      <p class="step-desc">Generate comprehensive internship reports, award digital credentials, and export data for institutional review.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="roles" id="roles">
+  <div class="reveal" style="text-align:center;">
+    <div class="section-tag" style="justify-content:center">User Roles</div>
+    <h2 class="section-title">Built for everyone</h2>
+    <p class="section-sub" style="margin:12px auto 0;">Each role gets a tailored experience with the right tools and permissions.</p>
+  </div>
+
+  <div class="roles-grid">
+    <div class="role-card reveal" style="transition-delay:0s;">
+      <span class="role-emoji">🧑‍💻</span>
+      <h3 class="role-title">Intern</h3>
+      <p class="role-desc">Track your progress, log tasks, access learning resources, and build your professional portfolio.</p>
+      <div class="role-perks">
+        <div class="perk">Personal performance dashboard</div>
+        <div class="perk">Daily task logging & timesheets</div>
+        <div class="perk">Learning path recommendations</div>
+        <div class="perk">Digital badge & certification</div>
+      </div>
+    </div>
+    <div class="role-card reveal" style="transition-delay:0.1s;">
+      <span class="role-emoji">👨‍🏫</span>
+      <h3 class="role-title">Supervisor</h3>
+      <p class="role-desc">Monitor your interns, submit structured evaluations, and receive AI-assisted performance summaries.</p>
+      <div class="role-perks">
+        <div class="perk">Cohort performance overview</div>
+        <div class="perk">Structured feedback forms</div>
+        <div class="perk">Attendance validation panel</div>
+        <div class="perk">AI-generated reports</div>
+      </div>
+    </div>
+    <div class="role-card reveal" style="transition-delay:0.2s;">
+      <span class="role-emoji">🏢</span>
+      <h3 class="role-title">Admin</h3>
+      <p class="role-desc">Manage cohorts, configure program settings, monitor compliance, and export institutional reports.</p>
+      <div class="role-perks">
+        <div class="perk">Bulk user import & management</div>
+        <div class="perk">Full audit log explorer</div>
+        <div class="perk">Custom report builder</div>
+        <div class="perk">Security & compliance dashboard</div>
+      </div>
+    </div>
+    <div class="role-card reveal" style="transition-delay:0.3s;">
+      <span class="role-emoji">🎓</span>
+      <h3 class="role-title">HR / Placement</h3>
+      <p class="role-desc">Coordinate placements, track institutional outcomes, and connect graduates to global employers.</p>
+      <div class="role-perks">
+        <div class="perk">Placement tracking dashboard</div>
+        <div class="perk">Competency mapping tools</div>
+        <div class="perk">Employer partnership portal</div>
+        <div class="perk">Cohort benchmarking reports</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-box reveal">
+    <h2>Ready to transform your<br><span style="background:linear-gradient(135deg,#2563EB,#00D4FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">internship program?</span></h2>
+    <p>Join SOLVIT AFRICA's platform and give your interns the best start to their careers.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-hero">Get Started for Free</a>
+      <a href="#" class="btn-hero-outline">Schedule a Demo</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="logo" style="margin-bottom:8px;">
+      <div class="logo-icon">SA</div>
+      <span class="logo-text">SOLVIT <span>AFRICA</span></span>
+    </div>
+    <p>Smart Talent. Global Reach. · © 2026 SOLVIT AFRICA</p>
+  </div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Contact</a>
+    <a href="#">Documentation</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Animated counters
+  const counters = document.querySelectorAll('.animated-num');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.dataset.target);
+        const duration = 1500;
+        const step = target / (duration / 16);
+        let current = 0;
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = Math.floor(current).toLocaleString();
+        }, 16);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterObserver.observe(c));
+
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.background =
+      window.scrollY > 50 ? 'rgba(10,22,40,0.95)' : 'rgba(10,22,40,0.7)';
+  });
+</script>
+</body>
+</html>

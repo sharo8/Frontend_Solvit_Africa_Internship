@@ -1,0 +1,21 @@
+/* Scoped styles for AI Insights — imported from AiInsightsPage */
+
+@keyframes ai-risk-high-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+.ai-risk-high-pulse {
+  animation: ai-risk-high-pulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-risk-high-pulse {
+    animation: none;
+  }
+}
