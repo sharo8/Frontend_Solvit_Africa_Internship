@@ -55,7 +55,10 @@ export default function MyQrCodePage() {
   const [timeLeft, setTimeLeft] = useState(300);
   const [internName, setInternName] = useState('');
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  /** First paint: stats, limits, history (no token mint). */
+  const [bootstrapping, setBootstrapping] = useState(true);
+  /** True while POST /my-qr-token is in flight. */
+  const [tokenLoading, setTokenLoading] = useState(false);
   const [maskToken, setMaskToken] = useState(false);
   const [copied, setCopied] = useState(false);
   const [limits, setLimits] = useState<QrDailyLimitsDto | null>(null);
@@ -90,6 +93,7 @@ export default function MyQrCodePage() {
   }, [todayStr]);
 
   const fetchNewToken = useCallback(async (opts?: { silent?: boolean }) => {
+    setTokenLoading(true);
     try {
       const res = await attendanceApi.dynamicQr.getMyQrToken();
       const d = res.data;
@@ -100,7 +104,6 @@ export default function MyQrCodePage() {
       setInternName(`${d.firstName} ${d.lastName}`.trim());
       setExpiresAtEpoch(d.expiresAt);
       setTimeLeft(Math.max(0, windowSec));
-      setIsLoading(false);
       const lim = await attendanceApi.dynamicQr.dailyLimits();
       setLimits(lim.data);
       if (!opts?.silent) {
@@ -111,7 +114,6 @@ export default function MyQrCodePage() {
       const msg =
         (e as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Could not load QR';
       toast.error(msg);
-      setIsLoading(false);
       if (st === 429) {
         try {
           const lim = await attendanceApi.dynamicQr.dailyLimits();
@@ -120,6 +122,8 @@ export default function MyQrCodePage() {
           setLimits(null);
         }
       }
+    } finally {
+      setTokenLoading(false);
     }
   }, []);
 
@@ -138,22 +142,21 @@ export default function MyQrCodePage() {
           attendanceApi.dynamicQr.supervisorContact(),
           attendanceApi.dynamicQr.dailyLimits(),
         ]);
-        setStats(statsRes.data);
+               setStats(statsRes.data);
         setHistoryRows(histRes.data.content ?? []);
         setSupervisor(supRes.data);
         setLimits(limRes.data);
         const rem = limRes.data.generationsRemaining ?? 0;
-        if (rem > 0) {
-          await fetchNewToken({ silent: true });
-        } else {
+        if (rem <= 0) {
           setToken('');
-          setIsLoading(false);
         }
       } catch {
-        setIsLoading(false);
+        /* keep limits null; UI handles below */
+      } finally {
+        setBootstrapping(false);
       }
     })();
-  }, [monthStart, todayStr, fetchNewToken, loadTodayAttendance]);
+  }, [monthStart, todayStr, loadTodayAttendance]);
 
   useEffect(() => {
     if (limits?.extraAccessRequestStatus !== 'PENDING') return;
@@ -318,8 +321,11 @@ export default function MyQrCodePage() {
           My attendance QR
         </h1>
         <p className="mt-3 max-w-3xl text-lg text-[var(--text-muted)]">
-          {internName || 'Loading…'}
-          {user?.universityId ? ` · ${user.universityId}` : user?.id ? ` · #${user.id}` : ''}
+          {internName
+            ? `${internName}${user?.universityId ? ` · ${user.universityId}` : ''}`
+            : bootstrapping
+              ? 'Loading your workspace…'
+              : 'Generate a QR only when you need check-in or check-out — opening this page does not use your daily quota.'}
         </p>
       </header>
 
@@ -381,13 +387,13 @@ export default function MyQrCodePage() {
 
       {/* Analytics — full width of content area */}
       <section className="relative mt-10 grid w-full gap-6 xl:grid-cols-2 xl:gap-10 motion-safe:animate-fade-up motion-safe:delay-150">
-        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl xl:min-h-[380px]">
+        <div className="min-w-0 rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl xl:min-h-[380px]">
           <div className="mb-4 flex items-center gap-2 font-semibold text-[var(--text-primary)]">
             <PieChartIcon className="h-5 w-5 text-emerald-600" />
             This month — mix
           </div>
           {stats && stats.totalDays > 0 ? (
-            <div className="h-[min(52vw,320px)] min-h-[220px] sm:h-[280px]">
+            <div className="h-[min(52vw,320px)] min-h-[220px] min-w-0 sm:h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={pieData} cx="50%" cy="50%" innerRadius={52} outerRadius={88} paddingAngle={3} dataKey="value">
@@ -414,12 +420,12 @@ export default function MyQrCodePage() {
           )}
         </div>
 
-        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl xl:min-h-[380px]">
+        <div className="min-w-0 rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-6 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl xl:min-h-[380px]">
           <div className="mb-4 flex items-center gap-2 font-semibold text-[var(--text-primary)]">
             <BarChart3 className="h-5 w-5 text-teal-600" />
             Last 7 days — hours on site
           </div>
-          <div className="h-[min(52vw,340px)] min-h-[240px] sm:h-[300px]">
+          <div className="h-[min(52vw,340px)] min-h-[240px] min-w-0 sm:h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barChartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                 <XAxis dataKey="day" tick={{ fontSize: 11 }} />
@@ -445,7 +451,12 @@ export default function MyQrCodePage() {
         </div>
 
         <div className="flex w-full flex-col items-center px-6 pb-12 pt-20 sm:px-10">
-          {isLoading && !token && (limits === null || rem > 0) ? (
+          {bootstrapping ? (
+            <div className="flex h-[280px] w-[280px] max-w-[90vw] flex-col items-center justify-center gap-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50">
+              <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+              <span className="text-sm text-[var(--text-muted)]">Loading…</span>
+            </div>
+          ) : tokenLoading && !token ? (
             <div className="flex h-[280px] w-[280px] max-w-[90vw] flex-col items-center justify-center gap-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50">
               <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
               <span className="text-sm text-[var(--text-muted)]">Generating secure QR…</span>
@@ -504,12 +515,12 @@ export default function MyQrCodePage() {
                 <button
                   type="button"
                   onClick={() => void fetchNewToken()}
-                  disabled={!genOk}
+                  disabled={!genOk || tokenLoading}
                   title={!genOk ? 'No generations remaining today' : undefined}
                   className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] px-6 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  <RefreshCw className="h-4 w-4" />
-                  Refresh now
+                  <RefreshCw className={`h-4 w-4 ${tokenLoading ? 'animate-spin' : ''}`} />
+                  {tokenLoading ? 'Refreshing…' : 'Refresh now'}
                 </button>
                 <button
                   type="button"
@@ -523,6 +534,24 @@ export default function MyQrCodePage() {
                 </button>
               </div>
             </>
+          ) : rem > 0 && limits ? (
+            <div className="max-w-lg px-2 text-center">
+              <p className="text-lg font-semibold text-[var(--text-primary)]">Ready when you are</p>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
+                You have <strong className="text-[var(--text-secondary)]">{rem}</strong> QR generation
+                {rem === 1 ? '' : 's'} left today. Each tap uses one generation (check-in and check-out usually need two
+                fresh QRs over the day).
+              </p>
+              <button
+                type="button"
+                onClick={() => void fetchNewToken()}
+                disabled={tokenLoading}
+                className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <QrCode className="h-5 w-5" />
+                Generate my QR now
+              </button>
+            </div>
           ) : (
             <div className="max-w-lg px-2 text-center">
               <p className="text-lg font-semibold text-[var(--text-primary)]">QR code is hidden</p>

@@ -117,19 +117,19 @@ export default function InternPerformanceReportPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Scores over time (12 weeks)">
-          <div className="h-64">
+          <div className="h-64 min-h-0 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={scoreLine}>
                 <XAxis dataKey="date" />
-                <YAxis domain={[0, 10]} />
-                <Tooltip />
+                <YAxis domain={[0, 100]} width={36} />
+                <Tooltip formatter={(v) => [`${v} / 100`, 'Score']} />
                 <Line type="monotone" dataKey="score" stroke={ACCENT} strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </Panel>
         <Panel title="Criteria radar">
-          <div className="h-64">
+          <div className="h-64 min-h-0 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radarData}>
                 <PolarGrid />
@@ -214,7 +214,7 @@ function Card({ title, value }: { title: string; value: string }) {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h3 className="mb-3 text-lg font-semibold text-slate-800">{title}</h3>
       {children}
     </div>

@@ -69,6 +69,8 @@ export default function EvaluationsPage() {
   const [viewRow, setViewRow] = useState<EvaluationDTO | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [attendanceAutoLoading, setAttendanceAutoLoading] = useState(false);
+  const [attendanceAutoHint, setAttendanceAutoHint] = useState<string>('');
 
   const [form, setForm] = useState<CreateEvaluationPayload>({
     internId: 0,
@@ -140,6 +142,27 @@ export default function EvaluationsPage() {
       })
       .catch(() => {});
   }, [user?.id, user?.role]);
+
+  useEffect(() => {
+    if (!createOpen || !form.internId) {
+      setAttendanceAutoHint('');
+      return;
+    }
+    setAttendanceAutoLoading(true);
+    evaluationsApi
+      .attendanceScore(form.internId, form.evaluationDate || undefined, 30)
+      .then((r) => {
+        const score = r.data?.attendanceScore;
+        if (score == null) {
+          setAttendanceAutoHint('No attendance history found in the selected period.');
+          return;
+        }
+        setForm((f) => ({ ...f, attendanceScore: score }));
+        setAttendanceAutoHint(`Auto-filled from attendance history (last 30 days): ${score}/100`);
+      })
+      .catch(() => setAttendanceAutoHint('Could not auto-calculate attendance score right now.'))
+      .finally(() => setAttendanceAutoLoading(false));
+  }, [createOpen, form.internId, form.evaluationDate]);
 
   const submitCreate = () => {
     if (!form.internId) {
@@ -414,6 +437,11 @@ export default function EvaluationsPage() {
                           }
                           className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm shadow-sm focus:border-[#1a56db] focus:outline-none focus:ring-2 focus:ring-[#1a56db]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
                         />
+                        {k === 'attendanceScore' && (
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            {attendanceAutoLoading ? 'Calculating from attendance history…' : (attendanceAutoHint || 'Will be auto-calculated after selecting an intern.')}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>

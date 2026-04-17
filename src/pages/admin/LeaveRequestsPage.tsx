@@ -15,6 +15,7 @@ import {
   Inbox,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../../context/AuthContext';
 
 type Tab = 'all' | 'pending' | 'approved' | 'rejected';
 
@@ -51,6 +52,8 @@ function leaveTypeLabel(t: string): string {
 }
 
 export default function LeaveRequestsPage() {
+  const { user } = useAuth();
+  const canReviewLeave = user?.role === 'ADMIN' || user?.role === 'SUPERVISOR';
   const [tab, setTab] = useState<Tab>('all');
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [loading, setLoading] = useState(false);
@@ -154,8 +157,9 @@ export default function LeaveRequestsPage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-200/90">People · HR</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">Leave requests</h1>
             <p className="mt-2 max-w-xl text-sm text-blue-100/90">
-              Review submissions, approve or reject with a clear audit reason. Interns are notified in-app and by email
-              when their request is decided.
+              {canReviewLeave
+                ? 'Review submissions, approve or reject with a clear audit reason. Interns are notified in-app and by email when their request is decided.'
+                : 'Read-only leave requests view.'}
             </p>
           </div>
           <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
@@ -282,24 +286,28 @@ export default function LeaveRequestsPage() {
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            title="Approve"
-                            disabled={!pending || busy}
-                            onClick={() => void handleApprove(lr)}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition hover:bg-emerald-100 disabled:pointer-events-none disabled:opacity-35 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70"
-                          >
-                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                          </button>
-                          <button
-                            type="button"
-                            title="Reject"
-                            disabled={!pending || busy}
-                            onClick={() => openReject(lr)}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:pointer-events-none disabled:opacity-35 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
+                          {canReviewLeave && (
+                            <>
+                              <button
+                                type="button"
+                                title="Approve"
+                                disabled={!pending || busy}
+                                onClick={() => void handleApprove(lr)}
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition hover:bg-emerald-100 disabled:pointer-events-none disabled:opacity-35 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70"
+                              >
+                                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                              </button>
+                              <button
+                                type="button"
+                                title="Reject"
+                                disabled={!pending || busy}
+                                onClick={() => openReject(lr)}
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:pointer-events-none disabled:opacity-35 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </>
+                          )}
                           <button
                             type="button"
                             title="Details"
@@ -386,7 +394,7 @@ export default function LeaveRequestsPage() {
               )}
             </div>
             <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-slate-50/90 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
-              {detail.status === 'PENDING' && (
+              {canReviewLeave && detail.status === 'PENDING' && (
                 <>
                   <button
                     type="button"
@@ -418,7 +426,7 @@ export default function LeaveRequestsPage() {
         </MainAreaModalFrame>
       )}
 
-      {rejectTarget && (
+      {canReviewLeave && rejectTarget && (
         <MainAreaModalFrame onBackdropClick={() => !actioning && setRejectTarget(null)} zClass="z-[470]">
           <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
             <div className="bg-gradient-to-br from-red-600 via-red-700 to-rose-900 px-6 py-5 text-white">

@@ -25,9 +25,13 @@ export function searchUsers(
   page = 0,
   size = 20
 ) {
-  return api.get<PageResponse<UserResponseDTO>>(`${BASE}/search`, {
-    params: { q: q || undefined, role: role || undefined, active, hrApproval: hrApproval || undefined, page, size },
-  });
+  const qTrim = typeof q === 'string' ? q.trim() : '';
+  const params: Record<string, string | number | boolean> = { page, size };
+  if (qTrim) params.q = qTrim;
+  if (role) params.role = role;
+  if (active !== undefined && active !== null) params.active = active;
+  if (hrApproval) params.hrApproval = hrApproval;
+  return api.get<PageResponse<UserResponseDTO>>(`${BASE}/search`, { params });
 }
 
 export function getAllUsers(page = 0, size = 20) {
@@ -91,9 +95,12 @@ export function getInterns(
   page = 0,
   size = 20
 ) {
-  return api.get<PageResponse<InternResponseDTO>>(`${BASE}/interns`, {
-    params: { q: q || undefined, active, supervisorId: supervisorId ?? undefined, page, size },
-  });
+  const qTrim = typeof q === 'string' ? q.trim() : '';
+  const params: Record<string, string | number | boolean> = { page, size };
+  if (qTrim) params.q = qTrim;
+  if (active !== undefined && active !== null) params.active = active;
+  if (supervisorId != null) params.supervisorId = supervisorId;
+  return api.get<PageResponse<InternResponseDTO>>(`${BASE}/interns`, { params });
 }
 
 /** Interns whose contract end date has not passed (open period). Supervisor scope applied server-side for supervisors. */
@@ -113,9 +120,11 @@ export function getSupervisors(
   page = 0,
   size = 20
 ) {
-  return api.get<PageResponse<SupervisorResponseDTO>>(`${BASE}/supervisors`, {
-    params: { q: q || undefined, active, page, size },
-  });
+  const qTrim = typeof q === 'string' ? q.trim() : '';
+  const params: Record<string, string | number | boolean> = { page, size };
+  if (qTrim) params.q = qTrim;
+  if (active !== undefined && active !== null) params.active = active;
+  return api.get<PageResponse<SupervisorResponseDTO>>(`${BASE}/supervisors`, { params });
 }
 
 export function getSupervisorInterns(supervisorId: number) {

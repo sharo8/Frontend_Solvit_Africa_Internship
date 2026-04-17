@@ -102,7 +102,10 @@ export default function AttendancePage() {
   const { theme } = useTheme();
   const { user } = useAuth();
   const isDark = theme === 'dark';
-  const canManageHolidays = user?.role === 'ADMIN' || user?.role === 'HR';
+  const isHrReadonly = user?.role === 'HR';
+  const canManageAttendance = user?.role === 'ADMIN' || user?.role === 'SUPERVISOR';
+  const canManageHolidays = user?.role === 'ADMIN';
+  const showSupervisorFilter = user?.role === 'ADMIN' || user?.role === 'HR';
 
   const [view, setView] = useState<'daily' | 'weekly' | 'monthly'>('daily');
 
@@ -623,30 +626,34 @@ export default function AttendancePage() {
           <button type="button" onClick={() => setDetail(r)} className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800" title="View">
             <Eye className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setEdit(r)}
-            className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800"
-            title="Edit"
-          >
-            <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setManual(r)}
-            className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800"
-            title="Add Manual Entry"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setNote(r)}
-            className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800"
-            title="Add Note"
-          >
-            <StickyNote className="h-4 w-4" />
-          </button>
+          {canManageAttendance && (
+            <>
+              <button
+                type="button"
+                onClick={() => setEdit(r)}
+                className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800"
+                title="Edit"
+              >
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setManual(r)}
+                className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800"
+                title="Add Manual Entry"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setNote(r)}
+                className="rounded p-1.5 text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800"
+                title="Add Note"
+              >
+                <StickyNote className="h-4 w-4" />
+              </button>
+            </>
+          )}
         </div>
       ),
     },
@@ -671,30 +678,36 @@ export default function AttendancePage() {
             Attendance Management
           </h1>
           <p className={`mt-1 text-sm ${isDark ? 'text-blue-200' : 'text-gray-600'}`}>
-            Monitor daily attendance, validations, and export.
+            {isHrReadonly
+              ? 'Read-only attendance view.'
+              : 'Monitor daily attendance, validations, and export.'}
           </p>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-4 sm:items-end">
           <div className="flex flex-col items-stretch gap-2 sm:items-end">
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={markAllPresent}
-                className="flex items-center justify-center gap-2 rounded-[10px] bg-green-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-400"
-              >
-                <CheckCircle className="h-4 w-4 shrink-0" /> Mark All Present
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveInternsOpen(true)}
-                className={`flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-medium transition ${
-                  isDark
-                    ? 'border border-white/30 bg-transparent text-white hover:bg-white/10'
-                    : 'border border-blue-200 bg-white text-blue-700 shadow-sm hover:bg-blue-50'
-                }`}
-              >
-                <UserCog className="h-4 w-4 shrink-0" /> Active interns
-              </button>
+              {canManageAttendance && (
+                <>
+                  <button
+                    type="button"
+                    onClick={markAllPresent}
+                    className="flex items-center justify-center gap-2 rounded-[10px] bg-green-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-400"
+                  >
+                    <CheckCircle className="h-4 w-4 shrink-0" /> Mark All Present
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveInternsOpen(true)}
+                    className={`flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-medium transition ${
+                      isDark
+                        ? 'border border-white/30 bg-transparent text-white hover:bg-white/10'
+                        : 'border border-blue-200 bg-white text-blue-700 shadow-sm hover:bg-blue-50'
+                    }`}
+                  >
+                    <UserCog className="h-4 w-4 shrink-0" /> Active interns
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => setHolidaysModalOpen(true)}
@@ -707,41 +720,43 @@ export default function AttendancePage() {
                 <CalendarOff className="h-4 w-4 shrink-0" /> {canManageHolidays ? 'Manage holidays' : 'View holidays'}
               </button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={exportCsv}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-                  isDark
-                    ? 'border border-white/[0.15] bg-white/[0.08] text-white hover:bg-white/[0.15]'
-                    : 'border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50'
-                }`}
-              >
-                <Download className="h-4 w-4" /> Export CSV
-              </button>
-              <button
-                type="button"
-                onClick={exportExcel}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-                  isDark
-                    ? 'border border-white/[0.15] bg-white/[0.08] text-white hover:bg-white/[0.15]'
-                    : 'border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50'
-                }`}
-              >
-                <Download className="h-4 w-4" /> Export Excel
-              </button>
-              <button
-                type="button"
-                onClick={exportPdf}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-                  isDark
-                    ? 'border border-white/[0.15] bg-white/[0.08] text-white hover:bg-white/[0.15]'
-                    : 'border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50'
-                }`}
-              >
-                <FileDown className="h-4 w-4" /> Export PDF
-              </button>
-            </div>
+            {canManageAttendance && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={exportCsv}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+                    isDark
+                      ? 'border border-white/[0.15] bg-white/[0.08] text-white hover:bg-white/[0.15]'
+                      : 'border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50'
+                  }`}
+                >
+                  <Download className="h-4 w-4" /> Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={exportExcel}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+                    isDark
+                      ? 'border border-white/[0.15] bg-white/[0.08] text-white hover:bg-white/[0.15]'
+                      : 'border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50'
+                  }`}
+                >
+                  <Download className="h-4 w-4" /> Export Excel
+                </button>
+                <button
+                  type="button"
+                  onClick={exportPdf}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+                    isDark
+                      ? 'border border-white/[0.15] bg-white/[0.08] text-white hover:bg-white/[0.15]'
+                      : 'border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50'
+                  }`}
+                >
+                  <FileDown className="h-4 w-4" /> Export PDF
+                </button>
+              </div>
+            )}
           </div>
           {exportAutoClampHint && (
             <p
@@ -855,15 +870,17 @@ export default function AttendancePage() {
           }}
           className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#1a56db] focus:outline-none focus:ring-1 focus:ring-[#1a56db] dark:border-gray-600 dark:bg-gray-800 dark:text-white"
         />
-        <FilterSelect
-          value={supervisorId === '' ? '' : String(supervisorId)}
-          onChange={(v) => {
-            setSupervisorId(v === '' ? '' : Number(v));
-            setPage(0);
-          }}
-          options={[{ value: '', label: 'All Supervisors' }, ...supervisorOptions]}
-          placeholder="Supervisor"
-        />
+        {showSupervisorFilter && (
+          <FilterSelect
+            value={supervisorId === '' ? '' : String(supervisorId)}
+            onChange={(v) => {
+              setSupervisorId(v === '' ? '' : Number(v));
+              setPage(0);
+            }}
+            options={[{ value: '', label: 'All Supervisors' }, ...supervisorOptions]}
+            placeholder="Supervisor"
+          />
+        )}
         <FilterSelect
           value={status}
           onChange={(v) => {
@@ -933,7 +950,7 @@ export default function AttendancePage() {
       )}
 
       {detail && <AttendanceDetailModal row={detail} onClose={() => setDetail(null)} />}
-      {edit && (
+      {canManageAttendance && edit && (
         <AttendanceEditModal
           mode="edit"
           row={edit}
@@ -944,7 +961,7 @@ export default function AttendancePage() {
           }}
         />
       )}
-      {manual && (
+      {canManageAttendance && manual && (
         <AttendanceEditModal
           mode="manual"
           row={manual}
@@ -955,7 +972,7 @@ export default function AttendancePage() {
           }}
         />
       )}
-      {note && (
+      {canManageAttendance && note && (
         <AttendanceNoteModal
           row={note}
           onClose={() => setNote(null)}
@@ -966,7 +983,7 @@ export default function AttendancePage() {
         />
       )}
 
-      {activeInternsOpen && (
+      {canManageAttendance && activeInternsOpen && (
         <ActiveInternsManagementModal
           variant="dialog"
           open
@@ -987,7 +1004,7 @@ export default function AttendancePage() {
         />
       )}
 
-      {markAllPlan && (
+      {canManageAttendance && markAllPlan && (
         <MainAreaModalFrame onBackdropClick={() => setMarkAllPlan(null)} zClass="z-[440]">
           <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl ring-1 ring-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:ring-white/10">
             <div className="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-900 px-6 py-5 text-white">

@@ -51,6 +51,7 @@ import SystemSettingsPage from './pages/admin/SystemSettingsPage';
 import TasksPage from './pages/admin/TasksPage';
 import GroupsManagementPage from './pages/admin/GroupsManagementPage';
 import AiInsightsPage from './pages/admin/AiInsightsPage';
+import AiEvaluationV1Page from './pages/admin/AiEvaluationV1Page';
 import LearningPathsPage from './pages/admin/LearningPathsPage';
 import EvaluationsPage from './pages/admin/EvaluationsPage';
 import MyEvaluationsPage from './pages/intern/MyEvaluationsPage';
@@ -110,9 +111,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="attendance" element={<ProtectedRoute roles={['INTERN', 'ADMIN', 'HR']}><RoleAttendance /></ProtectedRoute>} />
+        <Route path="attendance" element={<ProtectedRoute roles={['INTERN', 'ADMIN', 'HR', 'SUPERVISOR']}><RoleAttendance /></ProtectedRoute>} />
         <Route path="intern/my-qr" element={<ProtectedRoute roles={['INTERN']}><MyQrCodePage /></ProtectedRoute>} />
-        <Route path="attendance/scan-qr" element={<ProtectedRoute roles={['SUPERVISOR', 'ADMIN', 'HR']}><QrScannerPage /></ProtectedRoute>} />
+        <Route path="attendance/scan-qr" element={<ProtectedRoute roles={['SUPERVISOR', 'ADMIN']}><QrScannerPage /></ProtectedRoute>} />
         <Route
           path="supervisor/qr-access"
           element={
@@ -145,7 +146,7 @@ export default function App() {
         <Route path="hr" element={<ProtectedRoute roles={['ADMIN', 'HR']}><HrWorkspacePage /></ProtectedRoute>} />
         <Route path="hrameleiore" element={<ProtectedRoute roles={['HR']}><HrToolkitPage /></ProtectedRoute>} />
         <Route path="admins" element={<ProtectedRoute roles={['ADMIN']}><UsersPage lockedRole="ADMIN" /></ProtectedRoute>} />
-        <Route path="reports" element={<ProtectedRoute roles={['ADMIN', 'SUPERVISOR', 'HR']}><ReportsPage /></ProtectedRoute>} />
+        <Route path="reports" element={<ProtectedRoute roles={['ADMIN', 'SUPERVISOR']}><ReportsPage /></ProtectedRoute>} />
         <Route path="audit" element={<ProtectedRoute roles={['ADMIN']}><Audit /></ProtectedRoute>} />
         <Route path="announcements" element={<ProtectedRoute roles={['INTERN', 'SUPERVISOR', 'ADMIN', 'HR']}><Announcements /></ProtectedRoute>} />
         <Route path="analytics" element={<ProtectedRoute roles={['ADMIN', 'HR']}><UnifiedAnalyticsPage /></ProtectedRoute>} />
@@ -161,6 +162,7 @@ export default function App() {
         <Route path="notifications" element={<ProtectedRoute roles={['ADMIN', 'HR']}><NotificationsPage /></ProtectedRoute>} />
         <Route path="learning-paths" element={<ProtectedRoute roles={['ADMIN', 'HR']}><LearningPathsPage /></ProtectedRoute>} />
         <Route path="ai-insights" element={<ProtectedRoute roles={['ADMIN', 'HR']}><AiInsightsPage /></ProtectedRoute>} />
+        <Route path="ai-evaluation-v1" element={<ProtectedRoute roles={['ADMIN', 'HR', 'SUPERVISOR']}><AiEvaluationV1Page /></ProtectedRoute>} />
         <Route path="settings" element={<ProtectedRoute roles={['ADMIN']}><SystemSettingsPage /></ProtectedRoute>} />
       </Route>
 
@@ -180,7 +182,7 @@ function RoleDashboard() {
 
 function RoleAttendance() {
   const { user } = useAuth();
-  if (user?.role === 'ADMIN' || user?.role === 'HR') return <AttendancePage />;
+  if (user?.role === 'ADMIN' || user?.role === 'HR' || user?.role === 'SUPERVISOR') return <AttendancePage />;
   return <Attendance />;
 }
 

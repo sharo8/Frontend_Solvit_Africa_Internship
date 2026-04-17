@@ -429,6 +429,39 @@ export const aiApi = {
   recomputeScores: () => api.post<{ internsUpdated: number }>('/admin/ai/recompute-scores'),
 };
 
+export type InternRecordV1 = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  status: 'ACTIVE' | 'COMPLETED' | 'DROPPED' | 'SUSPENDED';
+  preferredLanguage: 'EN' | 'FR' | 'KI';
+  user?: { id: number };
+  supervisor?: { id: number; firstName?: string; lastName?: string };
+};
+
+export type AiPerformanceScoreRecordV1 = {
+  id: number;
+  weekNumber: number;
+  finalScore: number;
+  grade: 'EXCELLENT' | 'GOOD' | 'SATISFACTORY' | 'NEEDS_IMPROVEMENT' | 'FAILING';
+  prediction: 'ON_TRACK' | 'AT_RISK' | 'CRITICAL';
+  predictionConfidence: number;
+  scoreTrend?: 'IMPROVING' | 'STABLE' | 'DECLINING';
+  scoreChange?: number;
+  computedAt: string;
+};
+
+export const aiV1Api = {
+  interns: (params?: { supervisorId?: number; status?: string }) =>
+    api.get<InternRecordV1[]>('/v1/interns', { params }),
+  internById: (internRecordId: number) => api.get<InternRecordV1>(`/v1/interns/${internRecordId}`),
+  scoreLatest: (internRecordId: number) => api.get<AiPerformanceScoreRecordV1 | null>(`/v1/ai/scores/${internRecordId}`),
+  scoreHistory: (internRecordId: number, weeks = 12) =>
+    api.get<AiPerformanceScoreRecordV1[]>(`/v1/ai/scores/${internRecordId}/history`, { params: { weeks } }),
+  computeScore: (internRecordId: number) => api.post<AiPerformanceScoreRecordV1>(`/v1/ai/scores/${internRecordId}/compute`),
+};
+
 export interface AdminLearningPathRow {
   id: number;
   title: string;
@@ -478,6 +511,11 @@ export const evaluationsApi = {
   submit: (id: number) => api.post<EvaluationDTO>(`/evaluations/${id}/submit`),
   acknowledge: (id: number, internResponse: string) =>
     api.post<EvaluationDTO>(`/evaluations/${id}/acknowledge`, { internResponse }),
+  attendanceScore: (internId: number, evaluationDate?: string, lookbackDays = 30) =>
+    api.get<{ internId: number; evaluationDate?: string | null; lookbackDays: number; attendanceScore: number | null }>(
+      '/evaluations/attendance-score',
+      { params: { internId, evaluationDate, lookbackDays } }
+    ),
   delete: (id: number) => api.delete(`/evaluations/${id}`),
 };
 

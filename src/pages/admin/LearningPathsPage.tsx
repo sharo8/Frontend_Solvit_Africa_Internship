@@ -184,7 +184,8 @@ export default function LearningPathsPage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-md dark:border-slate-700 dark:bg-slate-900 md:p-8">
+        {isAdmin ? (
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-md dark:border-slate-700 dark:bg-slate-900 md:p-8">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-4 dark:border-slate-800">
             <BookOpen className="h-5 w-5 text-[#1a56db]" aria-hidden />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Assign path to intern</h2>
@@ -340,7 +341,15 @@ export default function LearningPathsPage() {
               ))}
             </div>
           )}
-        </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-md dark:border-slate-700 dark:bg-slate-900 md:p-8">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Read-only mode</h2>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+              HR can only view learning paths. Create, AI recommendations, and auto-assignment are restricted to administrators.
+            </p>
+          </div>
+        )}
 
         <aside className="space-y-4 rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50 to-white p-6 shadow-md dark:border-slate-700 dark:from-slate-900 dark:to-slate-900/90">
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">

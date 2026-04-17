@@ -19,6 +19,7 @@ import AvatarInitials from '../../components/admin/shared/AvatarInitials';
 import ProfilePhotoInput from '../../components/admin/ProfilePhotoInput';
 import Pagination from '../../components/admin/shared/Pagination';
 import ConfirmModal from '../../components/admin/shared/ConfirmModal';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { Users, Briefcase, UserCog, CheckCircle, AlertTriangle } from 'lucide-react';
 
 const ROLE_OPTIONS: { value: Role | ''; label: string }[] = [
@@ -171,9 +172,12 @@ export default function UsersPage({ lockedRole }: UsersPageProps = {}) {
         fetchStats();
         fetchLockedRoleActiveCount();
       })
-      .catch((err: { response?: { data?: { message?: string }; status?: number } }) => {
-        const msg = err.response?.data?.message ?? err.response?.status === 409 ? 'Email already in use' : 'Failed to create user';
-        toast.error(msg);
+      .catch((err: unknown) => {
+        const fallback =
+          (err as { response?: { status?: number } })?.response?.status === 409
+            ? 'Email already in use'
+            : 'Failed to create user';
+        toast.error(getApiErrorMessage(err, fallback));
       });
   };
 
@@ -704,7 +708,7 @@ function CreateUserModal({
     form.firstName.trim() &&
     form.lastName.trim() &&
     form.email.trim() &&
-    form.password.length >= 8 &&
+    form.password.length >= 10 &&
     form.role &&
     universityIdValid;
 
@@ -775,7 +779,7 @@ function CreateUserModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--text-m)' }}>Password * (min 8 characters)</label>
+            <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--text-m)' }}>Password * (min 10 characters)</label>
             <input
               type="password"
               value={form.password}
@@ -783,6 +787,9 @@ function CreateUserModal({
               className="w-full rounded-xl border px-3 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
               style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
             />
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-m)' }}>
+              Use at least 10 characters with uppercase, lowercase, a number, and a special character (e.g. !@#$%^*).
+            </p>
           </div>
           {!fixedRole && (
             <div>

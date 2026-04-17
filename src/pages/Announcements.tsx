@@ -13,6 +13,14 @@ export default function Announcements() {
   const [search, setSearch] = useState('');
   const [showPinnedOnly, setShowPinnedOnly] = useState(false);
   const [roleTab, setRoleTab] = useState<'ALL' | 'INTERN' | 'SUPERVISOR' | 'HR'>('ALL');
+  type RoleTab = 'ALL' | 'INTERN' | 'SUPERVISOR' | 'HR';
+  const availableRoleTabs = useMemo(() => {
+    if (user?.role === 'ADMIN') return ['ALL', 'SUPERVISOR', 'INTERN', 'HR'] as RoleTab[];
+    if (user?.role === 'HR') return ['ALL', 'HR'] as RoleTab[];
+    if (user?.role === 'SUPERVISOR') return ['ALL', 'SUPERVISOR'] as RoleTab[];
+    if (user?.role === 'INTERN') return ['ALL', 'INTERN'] as RoleTab[];
+    return ['ALL'] as RoleTab[];
+  }, [user?.role]);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<{
@@ -66,6 +74,12 @@ export default function Announcements() {
     load();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.role]);
+
+  useEffect(() => {
+    if (!availableRoleTabs.includes(roleTab)) {
+      setRoleTab('ALL');
+    }
+  }, [availableRoleTabs, roleTab]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -137,7 +151,7 @@ export default function Announcements() {
           Broadcast important updates by role, pin critical notices, and keep everyone aligned.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          {(['ALL', 'SUPERVISOR', 'INTERN', 'HR'] as const).map((tab) => (
+          {availableRoleTabs.map((tab) => (
             <button
               key={tab}
               type="button"

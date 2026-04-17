@@ -92,7 +92,7 @@ function getStaffNavGroups(role: 'ADMIN' | 'HR'): NavGroup[] {
     icon: ClipboardCheck,
     items: [
       { to: '/app/attendance', label: 'Attendance', icon: LogIn, end: true },
-      { to: '/app/attendance/scan-qr', label: 'Scan intern QR', icon: QrCode },
+      ...(role === 'ADMIN' ? [{ to: '/app/attendance/scan-qr', label: 'Scan intern QR', icon: QrCode }] : []),
       { to: '/app/tasks', label: 'Tasks & Projects', icon: ListTodo },
       { to: '/app/groups', label: 'Cohorts', icon: UsersRound },
       { to: '/app/leave-requests', label: 'Leave Requests', icon: Calendar, badgeKey: 'pendingLeave' },
@@ -105,6 +105,7 @@ function getStaffNavGroups(role: 'ADMIN' | 'HR'): NavGroup[] {
   ];
   if (role === 'ADMIN') {
     perfItems.unshift({ to: '/app/ai-insights', label: 'AI insights', icon: Brain });
+    perfItems.unshift({ to: '/app/ai-evaluation-v1', label: 'AI evaluation v1', icon: Brain });
   }
   groups.push({ title: 'Performance & Learning', icon: Sparkles, items: perfItems });
 
@@ -117,11 +118,14 @@ function getStaffNavGroups(role: 'ADMIN' | 'HR'): NavGroup[] {
     ],
   });
 
-  const reportItems: NavItem[] = [{ to: '/app/reports', label: 'Reports', icon: BarChart3 }];
+  const reportItems: NavItem[] = [];
   if (role === 'ADMIN') {
+    reportItems.push({ to: '/app/reports', label: 'Reports', icon: BarChart3 });
     reportItems.push({ to: '/app/audit', label: 'Audit Log', icon: Shield });
   }
-  groups.push({ title: 'Reports & Data', icon: BarChart3, items: reportItems });
+  if (reportItems.length) {
+    groups.push({ title: 'Reports & Data', icon: BarChart3, items: reportItems });
+  }
 
   const settingsItems: NavItem[] = [{ to: '/app/profile', label: 'My Profile', icon: User }];
   if (role === 'ADMIN') {
@@ -150,12 +154,14 @@ const supervisorNav = [
   { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/app/profile', label: 'My Profile', icon: User },
   { to: '/app/my-interns', label: 'My Interns', icon: Users },
+  { to: '/app/attendance', label: 'Attendance', icon: LogIn },
   { to: '/app/attendance/scan-qr', label: 'Scan intern QR', icon: QrCode },
   { to: '/app/supervisor/qr-access', label: 'QR access requests', icon: KeyRound },
   { to: '/app/validate-attendance', label: 'Validate Attendance', icon: ClipboardCheck },
   { to: '/app/tasks', label: 'Tasks & Projects', icon: ListTodo, badgeKey: 'overdueTasks' },
   { to: '/app/assign-tasks', label: 'Assign Tasks', icon: ClipboardList },
   { to: '/app/evaluations', label: 'Evaluations', icon: ClipboardList },
+  { to: '/app/ai-evaluation-v1', label: 'AI evaluation v1', icon: Brain },
   { to: '/app/supervisor/feedback/new', label: 'Give Feedback', icon: FileText },
   { to: '/app/supervisor/feedback/history', label: 'Feedback History', icon: FileText },
   { to: '/app/feedback-center', label: 'Feedback Center', icon: FileText, badgeKey: 'newFeedback' },

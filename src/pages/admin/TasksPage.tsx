@@ -84,6 +84,7 @@ export default function TasksPage() {
   const isHr = user?.role === 'HR';
   const isSupervisor = user?.role === 'SUPERVISOR';
   const canMutateTasks = user?.role === 'ADMIN' || isSupervisor;
+  const canCreateProjects = user?.role === 'ADMIN';
   /** Supervisors scope tasks via GET /api/tasks; table row actions are view-only (edit is admin-only). */
   const showRowEditButton = user?.role === 'ADMIN';
 
@@ -563,13 +564,15 @@ export default function TasksPage() {
               >
                 <Plus className="h-4 w-4" /> New Task
               </button>
-              <button
-                type="button"
-                onClick={() => setCreateProjectOpen(true)}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-              >
-                <Layers className="h-4 w-4" /> New Project
-              </button>
+              {canCreateProjects && (
+                <button
+                  type="button"
+                  onClick={() => setCreateProjectOpen(true)}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <Layers className="h-4 w-4" /> New Project
+                </button>
+              )}
             </>
           )}
           {user?.role === 'ADMIN' && (

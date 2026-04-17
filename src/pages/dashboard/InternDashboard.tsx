@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useViewMode } from '../../context/ViewModeContext';
 import { dashboardApi, tasksApi, performanceApi } from '../../api/endpoints';
+import { formatAiCompositeScore } from '../../utils/formatAiCompositeScore';
 import { CheckCircle, Clock, AlertTriangle, TrendingUp, Zap, QrCode, ChevronRight } from 'lucide-react';
 
 function getTimeBasedGreeting(): string {
@@ -116,8 +117,8 @@ export default function InternDashboard() {
               <TrendingUp size={16} strokeWidth={2} />
             </div>
           </div>
-          <div className="stat-num">{perfScore != null ? `${perfScore}/10` : '—'}</div>
-          <div className="stat-foot none">Performance</div>
+          <div className="stat-num">{formatAiCompositeScore(perfScore)}</div>
+          <div className="stat-foot none">Composite 0–100</div>
         </div>
         <div className={`stat ${atRisk ? 'c-orange' : 'c-green'}`}>
           <div className="stat-top">

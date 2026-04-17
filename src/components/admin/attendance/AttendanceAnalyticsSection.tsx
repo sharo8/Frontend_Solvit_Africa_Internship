@@ -170,14 +170,14 @@ export default function AttendanceAnalyticsSection({ anchorDateIso, supervisorId
         </label>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className={chartCardCls}>
+      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+        <div className={`min-w-0 ${chartCardCls}`}>
           <div className={`border-b pb-3 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
             <h3 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Daily attendance rate</h3>
             <p className={`mt-0.5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Line chart — percentage by working day</p>
           </div>
-          <div className={`mt-4 h-72 w-full ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-            <ResponsiveContainer width="100%" height="100%">
+          <div className={`mt-4 w-full min-w-0 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+            <ResponsiveContainer width="100%" height={288}>
               <LineChart data={dailyCombo} margin={{ top: 8, right: 12, left: -4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: tickFill }} axisLine={{ stroke: axisLineStroke }} />
@@ -198,13 +198,13 @@ export default function AttendanceAnalyticsSection({ anchorDateIso, supervisorId
           </div>
         </div>
 
-        <div className={chartCardCls}>
+        <div className={`min-w-0 ${chartCardCls}`}>
           <div className={`border-b pb-3 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
             <h3 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Present vs absent</h3>
             <p className={`mt-0.5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Grouped bar chart — counts per day</p>
           </div>
-          <div className="mt-4 h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="mt-4 w-full min-w-0">
+            <ResponsiveContainer width="100%" height={288}>
               <BarChart data={dailyCombo} margin={{ top: 8, right: 12, left: -4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: tickFill }} axisLine={{ stroke: axisLineStroke }} />
@@ -218,13 +218,13 @@ export default function AttendanceAnalyticsSection({ anchorDateIso, supervisorId
           </div>
         </div>
 
-        <div className={chartCardCls}>
+        <div className={`min-w-0 ${chartCardCls}`}>
           <div className={`border-b pb-3 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
             <h3 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Status distribution</h3>
             <p className={`mt-0.5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Horizontal histogram — person-days by status</p>
           </div>
-          <div className="mt-4 h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="mt-4 w-full min-w-0">
+            <ResponsiveContainer width="100%" height={288}>
               <BarChart data={histogramBars} layout="vertical" margin={{ top: 8, right: 16, left: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 11, fill: tickFill }} axisLine={false} tickLine={false} />
@@ -240,13 +240,13 @@ export default function AttendanceAnalyticsSection({ anchorDateIso, supervisorId
           </div>
         </div>
 
-        <div className={chartCardCls}>
+        <div className={`min-w-0 ${chartCardCls}`}>
           <div className={`border-b pb-3 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
             <h3 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Late & excused vs roster size</h3>
             <p className={`mt-0.5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Composed — bars + roster line</p>
           </div>
-          <div className="mt-4 h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="mt-4 w-full min-w-0">
+            <ResponsiveContainer width="100%" height={288}>
               <ComposedChart data={dailyCombo} margin={{ top: 8, right: 12, left: -4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: tickFill }} axisLine={{ stroke: axisLineStroke }} />
@@ -269,13 +269,13 @@ export default function AttendanceAnalyticsSection({ anchorDateIso, supervisorId
         </div>
       </div>
 
-      <div className={chartCardCls}>
+      <div className={`min-w-0 ${chartCardCls}`}>
         <div className={`border-b pb-3 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
           <h3 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Top interns by attendance rate</h3>
           <p className={`mt-0.5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Bar chart — window rate % (muted bars = completed contract)</p>
         </div>
-        <div className="mt-4 h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="mt-4 w-full min-w-0">
+          <ResponsiveContainer width="100%" height={320}>
             <BarChart data={topInterns} margin={{ top: 8, right: 16, left: 8, bottom: 48 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
               <XAxis dataKey="name" angle={-32} textAnchor="end" interval={0} height={56} tick={{ fontSize: 10, fill: tickFill }} />

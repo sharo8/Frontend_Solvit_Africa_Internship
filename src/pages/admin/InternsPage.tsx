@@ -16,6 +16,7 @@ import StatusBadge from '../../components/admin/shared/StatusBadge';
 import AvatarInitials from '../../components/admin/shared/AvatarInitials';
 import Pagination from '../../components/admin/shared/Pagination';
 import ConfirmModal from '../../components/admin/shared/ConfirmModal';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { Briefcase, UserCheck, CheckCircle, AlertTriangle } from 'lucide-react';
 
 function useDebounce<T>(value: T, delay: number): T {
@@ -114,9 +115,12 @@ export default function InternsPage() {
         fetchInterns();
         fetchStats();
       })
-      .catch((err: { response?: { data?: { message?: string }; status?: number } }) => {
-        const msg = err.response?.data?.message ?? err.response?.status === 409 ? 'Email already in use' : 'Failed to create intern';
-        toast.error(msg);
+      .catch((err: unknown) => {
+        const fallback =
+          (err as { response?: { status?: number } })?.response?.status === 409
+            ? 'Email already in use'
+            : 'Failed to create intern';
+        toast.error(getApiErrorMessage(err, fallback));
       });
   };
 
@@ -627,7 +631,7 @@ function CreateInternModal({
     form.firstName.trim() &&
     form.lastName.trim() &&
     form.email.trim() &&
-    form.password.length >= 8 &&
+    form.password.length >= 10 &&
     !!(form.universityId ?? '').trim();
 
   const submit = () => {
@@ -664,8 +668,11 @@ function CreateInternModal({
             <input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Password * (min 8)</label>
+            <label className="block text-sm font-medium text-slate-700">Password * (min 10 characters)</label>
             <input type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <p className="mt-1 text-xs text-slate-500">
+              Use at least 10 characters with uppercase, lowercase, a number, and a special character (e.g. !@#$%^*).
+            </p>
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700">University ID *</label>

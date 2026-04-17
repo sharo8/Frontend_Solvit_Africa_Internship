@@ -198,7 +198,7 @@ export function SupervisorTaskDistributionWide() {
             Open task board
           </Link>
         </div>
-        <div className="h-[320px] w-full md:h-[400px]">
+        <div className="h-[320px] min-h-0 min-w-0 w-full md:h-[400px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 16, right: 24, left: 8, bottom: 48 }}>
               <XAxis

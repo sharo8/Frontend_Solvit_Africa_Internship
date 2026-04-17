@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, X, LayoutGrid, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { tasksApi, supervisorScopeApi, projectsApi } from '../../api/endpoints';
+import { tasksApi, supervisorScopeApi, projectsApi, groupsApi } from '../../api/endpoints';
 import { internProfileApi } from '../../api/endpoints';
-import type { InternProfile, Project, User } from '../../types';
+import type { InternProfile, Project, ProjectGroup, User } from '../../types';
 import TaskProgressPage from './TaskProgressPage';
 
 function todayIso() {
@@ -17,15 +17,35 @@ export default function AssignTasks() {
   const [openModal, setOpenModal] = useState(false);
   const [interns, setInterns] = useState<InternProfile[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [groups, setGroups] = useState<ProjectGroup[]>([]);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     assigneeId: '',
+    groupId: '',
     projectId: '',
     title: '',
     description: '',
     dueDate: '',
     priority: 'MEDIUM',
   });
+
+  const selectedAssigneeId = form.assigneeId ? Number(form.assigneeId) : null;
+  const selectedGroupId = form.groupId ? Number(form.groupId) : null;
+  const selectableProjects = useMemo(() => {
+    // Group mode: allow standalone projects and projects linked to the same group only.
+    if (selectedGroupId) {
+      return projects.filter((p) => p.groupId == null || p.groupId === selectedGroupId);
+    }
+    // Individual mode: if assignee selected, exclude group projects where intern is not assigned.
+    if (selectedAssigneeId) {
+      return projects.filter((p) => {
+        if (p.groupId == null) return true;
+        if (!Array.isArray(p.assignedInterns) || p.assignedInterns.length === 0) return false;
+        return p.assignedInterns.some((u) => u.id === selectedAssigneeId);
+      });
+    }
+    return projects;
+  }, [projects, selectedAssigneeId, selectedGroupId]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -38,6 +58,22 @@ export default function AssignTasks() {
         })))
       )
       .catch(() => internProfileApi.getBySupervisor(user.id).then((r) => setInterns(r.data || [])).catch(() => setInterns([])));
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!form.projectId) return;
+    const current = Number(form.projectId);
+    if (!selectableProjects.some((p) => p.id === current)) {
+      setForm((f) => ({ ...f, projectId: '' }));
+    }
+  }, [form.projectId, selectableProjects]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    groupsApi
+      .list(0, 200)
+      .then((r) => setGroups(r.data?.content ?? []))
+      .catch(() => setGroups([]));
   }, [user?.id]);
 
   useEffect(() => {
@@ -69,8 +105,17 @@ export default function AssignTasks() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const assigneeId = Number(form.assigneeId);
-    if (!assigneeId || !form.title.trim()) {
-      toast.error('Select an intern and enter a title');
+    const groupId = Number(form.groupId);
+    if (!form.title.trim()) {
+      toast.error('Enter a title');
+      return;
+    }
+    if (!assigneeId && !groupId) {
+      toast.error('Select an intern or a group');
+      return;
+    }
+    if (assigneeId && groupId) {
+      toast.error('Choose either an intern or a group');
       return;
     }
     if (!form.projectId) {
@@ -96,13 +141,14 @@ export default function AssignTasks() {
         description: form.description.trim() || undefined,
         dueDate: form.dueDate,
         priority: form.priority as 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT',
-        assigneeId: Number(form.assigneeId),
+        assigneeId: assigneeId || undefined,
         projectId: Number(form.projectId),
         supervisorId: user!.id,
-        assignmentMode: 'INDIVIDUAL',
+        assignmentMode: groupId ? 'GROUP_COHORT' : 'INDIVIDUAL',
+        groupId: groupId || undefined,
       });
-      toast.success('Task assigned; intern was notified by email');
-      setForm({ assigneeId: '', projectId: '', title: '', description: '', dueDate: '', priority: 'MEDIUM' });
+      toast.success(groupId ? 'Tasks assigned to the selected group' : 'Task assigned; intern was notified by email');
+      setForm({ assigneeId: '', groupId: '', projectId: '', title: '', description: '', dueDate: '', priority: 'MEDIUM' });
       setOpenModal(false);
     } catch (err: unknown) {
       const data = (err as { response?: { data?: { message?: string; errors?: Record<string, string> } } })?.response?.data;
@@ -187,7 +233,7 @@ export default function AssignTasks() {
                       New task assignment
                     </h2>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                      Only interns and projects linked to your supervision are listed.
+                      Only interns, groups, and projects linked to your supervision are listed.
                     </p>
                   </div>
                   <button
@@ -200,17 +246,31 @@ export default function AssignTasks() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Assign to intern *</label>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Assign to intern (optional)</label>
                   <select
                     value={form.assigneeId}
-                    onChange={(e) => setForm((f) => ({ ...f, assigneeId: e.target.value }))}
+                    onChange={(e) => setForm((f) => ({ ...f, assigneeId: e.target.value, groupId: e.target.value ? '' : f.groupId }))}
                     className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm transition focus:border-[#1a56db] focus:outline-none focus:ring-2 focus:ring-[#1a56db]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
-                    required
                   >
                     <option value="">Select intern</option>
                     {interns.map((p) => (
                       <option key={p.id} value={p.user?.id ?? p.id}>
                         {p.user ? `${p.user.firstName} ${p.user.lastName}` : p.institution || `Profile #${p.id}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Assign task to group (optional)</label>
+                  <select
+                    value={form.groupId}
+                    onChange={(e) => setForm((f) => ({ ...f, groupId: e.target.value, assigneeId: e.target.value ? '' : f.assigneeId }))}
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-sm transition focus:border-[#1a56db] focus:outline-none focus:ring-2 focus:ring-[#1a56db]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                  >
+                    <option value="">Select group</option>
+                    {groups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
                       </option>
                     ))}
                   </select>
@@ -224,12 +284,15 @@ export default function AssignTasks() {
                     required
                   >
                     <option value="">Select a project</option>
-                    {projects.map((p) => (
+                    {selectableProjects.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.title}
+                        {p.title}{p.groupName ? ` (${p.groupName})` : ''}
                       </option>
                     ))}
                   </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Choose either intern or group. Project list is filtered to compatible options.
+                  </p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Task title *</label>

@@ -17,6 +17,7 @@ import {
   performanceApi,
   tasksApi,
 } from '../../api/endpoints';
+import { formatAiCompositeScore } from '../../utils/formatAiCompositeScore';
 
 const BAR_COLORS = ['#2563eb', '#0ea5e9', '#6366f1', '#f59e0b'];
 
@@ -179,7 +180,7 @@ export function InternProfileKpiSidebar() {
           <div>
             <p className="text-sm font-semibold text-slate-900">Performance score</p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
-              {perfScore != null ? `${perfScore}/10` : '—'}
+              {formatAiCompositeScore(perfScore)}
             </p>
             <p className={`mt-1 text-xs ${atRisk ? 'text-amber-800' : 'text-slate-700 dark:text-slate-300'}`}>
               {atRisk
@@ -263,7 +264,7 @@ export function InternTaskDistributionWide() {
             <strong>{taskStats.overdue}</strong> task(s) overdue — prioritize them on your board.
           </div>
         )}
-        <div className="h-[320px] w-full md:h-[400px]">
+        <div className="h-[320px] min-h-0 min-w-0 w-full md:h-[400px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 16, right: 24, left: 8, bottom: 48 }}>
               <XAxis
